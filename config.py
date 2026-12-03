@@ -45,6 +45,10 @@ BOT_DISPLAY_NAME: str = _env("BOT_DISPLAY_NAME", "Прист")
 # Set to false to have Claude answer only the current question with no history
 CLAUDE_MEMORY: bool = _env("CLAUDE_MEMORY", "false").lower() == "true"
 
+# Scheduled announcements (announcements.py). OFF by default: the bot then only answers
+# when it is addressed (@mention, reply to the bot, private chat) and never writes on its own.
+ANNOUNCEMENTS_ENABLED: bool = _env("ANNOUNCEMENTS_ENABLED", "false").lower() == "true"
+
 # How many recent messages to pass to Claude when CLAUDE_MEMORY=true
 CONTEXT_MESSAGES: int = int(_env("CONTEXT_MESSAGES", "15"))
 

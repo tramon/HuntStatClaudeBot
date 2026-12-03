@@ -134,6 +134,10 @@ def _make_job(bot: Bot, entry: dict):
 
 
 def setup_scheduler(bot: Bot) -> AsyncIOScheduler:
+    if not config.ANNOUNCEMENTS_ENABLED:
+        logger.info("Announcements are disabled (ANNOUNCEMENTS_ENABLED is not 'true') -- bot only answers when addressed")
+        return AsyncIOScheduler()
+
     try:
         from announcements import ANNOUNCEMENTS
     except ImportError:

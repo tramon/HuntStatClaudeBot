@@ -283,3 +283,25 @@ def test_heartbeat_stays_quiet_when_healthy(monkeypatch):
         asyncio.run(botmod._heartbeat(app))
     except (asyncio.CancelledError, BaseException) as e:
         assert not isinstance(e, AssertionError)
+
+
+# ---------- announcements switch ----------
+def test_announcements_off_by_default(monkeypatch):
+    from utils import scheduler as sched
+    monkeypatch.setattr(config, "ANNOUNCEMENTS_ENABLED", False)
+    s = sched.setup_scheduler(types.SimpleNamespace())
+    assert s.get_jobs() == []          # nothing scheduled -> bot.py never starts it
+
+
+def test_announcements_can_be_enabled(monkeypatch):
+    from utils import scheduler as sched
+    monkeypatch.setattr(config, "ANNOUNCEMENTS_ENABLED", True)
+    monkeypatch.setattr(config, "ALLOWED_CHAT_IDS", [1])
+    s = sched.setup_scheduler(types.SimpleNamespace())
+    assert len(s.get_jobs()) >= 1
+
+
+def test_env_flag_parsing(monkeypatch):
+    for raw, expected in (("", False), ("false", False), ("TRUE", True), ("true", True)):
+        monkeypatch.setenv("ANNOUNCEMENTS_ENABLED", raw)
+        assert (config._env("ANNOUNCEMENTS_ENABLED", "false").lower() == "true") is expected
